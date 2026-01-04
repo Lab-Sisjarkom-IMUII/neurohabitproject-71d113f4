@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroHabit AI Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1 { color: #333; margin-bottom: 20px; }
+    .status { padding: 15px; background: #e8f5e9; border-left: 4px solid #4caf50; margin-bottom: 20px; border-radius: 4px; }
+    .status.error { background: #ffebee; border-left-color: #f44336; }
+    .test-section { margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 4px; }
+    button { background: #2196f3; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    button:hover { background: #1976d2; }
+    textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; min-height: 100px; font-family: monospace; font-size: 12px; }
+    .response { background: #e3f2fd; padding: 15px; border-radius: 4px; margin-top: 10px; border-left: 4px solid #2196f3; }
+    input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 NeuroHabit - AI Test Dashboard</h1>
+    
+    <div id="healthStatus" class="status">
+      Checking server...
+    </div>
+
+    <div class="test-section">
+      <h3>Test AI Health</h3>
+      <button onclick="testHealth()">Check API Health</button>
+      <div id="healthResponse"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>Test AI with Prompt</h3>
+      <input type="text" id="prompt" placeholder="Masukkan pertanyaan..." value="Apa itu habit tracking?">
+      <button onclick="testAI()">Send Prompt to AI</button>
+      <div id="aiResponse"></div>
+    </div>
+  </div>
+
+  <script>
+    async function testHealth() {
+      try {
+        const response = await fetch('/api/ai/health');
+        const data = await response.json();
+        document.getElementById('healthResponse').innerHTML = `
+          <div class="response">
+            <strong>✓ Server Response:</strong><br>
+            API Ready: ${data.ok ? '✓ YES' : '✗ NO'}<br>
+            Model: ${data.model}
+          </div>
+        `;
+      } catch (err) {
+        document.getElementById('healthResponse').innerHTML = `
+          <div class="response" style="background: #ffebee; border-left-color: #f44336;">
+            <strong>✗ Error:</strong> ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    async function testAI() {
+      const prompt = document.getElementById('prompt').value;
+      document.getElementById('aiResponse').innerHTML = '<div class="response">Loading...</div>';
+      
+      try {
+        const response = await fetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Server error');
+        }
+        
+        const data = await response.json();
+        document.getElementById('aiResponse').innerHTML = `
+          <div class="response">
+            <strong>✓ AI Response:</strong><br>
+            ${data.text || 'No response'}
+          </div>
+        `;
+      } catch (err) {
+        document.getElementById('aiResponse').innerHTML = `
+          <div class="response" style="background: #ffebee; border-left-color: #f44336;">
+            <strong>✗ Error:</strong> ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    // Check health on load
+    async function checkStatus() {
+      try {
+        const response = await fetch('/api/ai/health');
+        const data = await response.json();
+        const status = document.getElementById('healthStatus');
+        if (data.ok) {
+          status.innerHTML = '✅ AI Connected - API Ready!';
+          status.classList.remove('error');
+        } else {
+          status.innerHTML = '⚠️ AI Not Connected - Check .env file';
+          status.classList.add('error');
+        }
+      } catch (err) {
+        document.getElementById('healthStatus').innerHTML = '❌ Server Error';
+        document.getElementById('healthStatus').classList.add('error');
+      }
+    }
+
+    // Check on load
+    window.addEventListener('load', checkStatus);
+  </script>
+</body>
+</html>

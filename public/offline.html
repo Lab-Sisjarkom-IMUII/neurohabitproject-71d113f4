@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroHabit - Offline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .offline-container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+        }
+        
+        .offline-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .offline-message {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .offline-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .offline-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff6b6b;
+        }
+        
+        .status-dot.connected {
+            background: #51cf66;
+        }
+        
+        .offline-tips {
+            text-align: left;
+            background: #fffbf0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .offline-tips h3 {
+            color: #e67e22;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .offline-tips ul {
+            list-style: none;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .offline-tips li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .offline-tips li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #51cf66;
+            font-weight: bold;
+        }
+        
+        .retry-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .retry-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .retry-button:active {
+            transform: translateY(0);
+        }
+        
+        .connection-monitor {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .connection-monitor .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff6b6b;
+        }
+        
+        .connection-monitor .dot.connected {
+            background: #51cf66;
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-monitor">
+        <div class="dot" id="connectionDot"></div>
+        <span id="connectionStatus">Offline</span>
+    </div>
+
+    <div class="offline-container">
+        <div class="offline-icon">📡</div>
+        
+        <h1>Sedang Offline</h1>
+        
+        <div class="offline-message">
+            Koneksi internet Anda sedang terputus. Namun, NeuroHabit dapat diakses dengan data yang sudah ter-cache.
+        </div>
+        
+        <div class="offline-status">
+            <div class="status-dot"></div>
+            <span>Menunggu koneksi internet...</span>
+        </div>
+        
+        <div class="offline-info">
+            NeuroHabit memiliki dukungan offline yang memungkinkan Anda tetap dapat menggunakan aplikasi meskipun tidak terhubung ke internet.
+        </div>
+        
+        <div class="offline-tips">
+            <h3>💡 Yang Dapat Anda Lakukan:</h3>
+            <ul>
+                <li>Lihat riwayat kebiasaan Anda</li>
+                <li>Tandai kebiasaan yang telah diselesaikan</li>
+                <li>Lihat analitik dan statistik</li>
+                <li>Data akan disinkronkan saat online</li>
+            </ul>
+        </div>
+        
+        <button class="retry-button" onclick="reloadPage()">
+            Coba Koneksi Lagi
+        </button>
+    </div>
+
+    <script>
+        function updateConnectionStatus() {
+            const isOnline = navigator.onLine;
+            const dot = document.getElementById('connectionDot');
+            const status = document.getElementById('connectionStatus');
+            const statusDot = document.querySelector('.offline-status .status-dot');
+            
+            if (isOnline) {
+                dot.classList.add('connected');
+                status.textContent = 'Online';
+                status.style.color = '#51cf66';
+                statusDot.classList.add('connected');
+                
+                // Reload page automatically when back online
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                dot.classList.remove('connected');
+                status.textContent = 'Offline';
+                status.style.color = '#ff6b6b';
+                statusDot.classList.remove('connected');
+            }
+        }
+        
+        function reloadPage() {
+            if (navigator.onLine) {
+                location.reload();
+            } else {
+                alert('Anda masih offline. Silakan periksa koneksi internet Anda.');
+            }
+        }
+        
+        // Check connection on page load
+        updateConnectionStatus();
+        
+        // Listen for online/offline events
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        
+        // Check connection status periodically
+        setInterval(updateConnectionStatus, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "neurohabit-app",
+  "framework": "nextjs",
+  "language": "javascript",
+  "buildCommand": "next build",
+  "startCommand": "next start",
+  "domain": "neurohabitproject",
+  "email": "kimzi2549@gmail.com",
+  "secretKey": "imuii_9619fb6c347b9ea4e6beb010975f58c4774fcce116a32d24d85377b78cecf770",
+  "repoUrl": "https://github.com/Lab-Sisjarkom-IMUII/neurohabitproject-71d113f4.git"
+}
